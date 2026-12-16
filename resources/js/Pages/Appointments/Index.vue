@@ -578,7 +578,7 @@ async function selectMiniDate(day) {
                         <div v-else class="space-y-6">
                             <div class="overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm ring-1 ring-outline-variant/10">
                                 <div class="p-6">
-                                    <SortableTable 
+                                    <SortableTable table-key="appointments.index.1"
                                         :columns="listColumns" 
                                         :rows="appointments.data || []"
                                         :controlled="true"

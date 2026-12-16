@@ -5,16 +5,19 @@ import { createContext, SourceTextModule, SyntheticModule } from 'node:vm';
 
 test('opening a notification navigates before refreshing so the explanation survives', async () => {
     const calls = [];
+    const requests = [];
     let visitOptions;
     const context = createContext({
         route: (name) => name,
         window: {
             axios: {
-                post: async () => {
+                post: async (url) => {
+                    requests.push({ method: 'post', url });
                     calls.push('open');
                     return { data: { data: { redirect_url: '/notifications' } } };
                 },
-                get: async (url) => {
+                get: async (url, options) => {
+                    requests.push({ method: 'get', url, options });
                     calls.push(url);
                     return { data: { data: [] } };
                 },
@@ -52,4 +55,12 @@ test('opening a notification navigates before refreshing so the explanation surv
 
     await visitOptions.onFinish();
     assert.deepEqual(calls, ['open', '/notifications', 'notifications.feed', 'notifications.unread-count']);
+    assert.equal(requests[1].options.params.status, 'unread');
+    await notifications.markAsRead({ id: 'old-notification' });
+    assert.equal(requests[3].url, 'notifications.read');
+    await notifications.markAllAsRead();
+    assert.equal(requests[6].url, 'notifications.read-all');
+    notifications.unreadOnly.value = false;
+    await notifications.refresh();
+    assert.equal(requests.at(-2).options.params.status, undefined);
 });

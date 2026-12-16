@@ -76,7 +76,7 @@ const deleteAvailability = () => {
                 <div class="bg-white dark:bg-gray-800 overflow-hidden shadow-xl sm:rounded-lg p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Fasce orarie configurate</h3>
                     <div class="overflow-x-auto">
-                        <SortableTable :columns="availabilityColumns" :rows="availabilities ?? []" empty-message="Nessuna disponibilità configurata.">
+                        <SortableTable table-key="useravailabilities.index.1" :columns="availabilityColumns" :rows="availabilities ?? []" empty-message="Nessuna disponibilità configurata.">
                             <template #cell-day_of_week="{ row }">
                                 <span class="font-medium text-gray-900 dark:text-gray-100">{{ days[row.day_of_week] }}</span>
                             </template>

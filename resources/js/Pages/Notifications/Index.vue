@@ -1,4 +1,7 @@
 <script setup>
+import { ref } from 'vue';
+import { useToast } from 'vue-toastification';
+import { useNotifications } from '@/Composables/useNotifications.js';
 import { router } from '@inertiajs/vue3';
 import { BellIcon, CheckIcon } from '@heroicons/vue/24/outline';
 import AppLayout from '@/Layouts/AppLayout.vue';
@@ -18,15 +21,22 @@ const applyFilters = (event) => {
     }, { preserveState: true, replace: true });
 };
 
+const notificationState = useNotifications();
+const toast = useToast();
+const busy = ref(false);
 const openNotification = async (notification) => {
-    const response = await window.axios.post(route('notifications.open', notification.id));
-    router.visit(response.data.data.redirect_url);
+    try { await notificationState.open(notification); }
+    catch { toast.error('Impossibile aprire la notifica. Riprova.'); }
 };
-
-const markAllAsRead = () => router.post(route('notifications.read-all'), {}, {
-    preserveScroll: true,
-    onSuccess: () => router.reload({ only: ['notifications'] }),
-});
+const updateRead = async (notification = null) => {
+    busy.value = true;
+    try {
+        if (notification) await notificationState.markAsRead(notification);
+        else await notificationState.markAllAsRead();
+        router.reload({ only: ['notifications'], preserveScroll: true });
+    } catch { toast.error('Impossibile aggiornare le notifiche. Riprova.'); }
+    finally { busy.value = false; }
+};
 
 const formatDate = (value) => value
     ? new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
@@ -55,7 +65,7 @@ const formatDate = (value) => value
                         <option value="read">Lette</option>
                     </SearchableSelect>
                 </div>
-                <button type="button" class="app-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary-container px-4 text-sm font-bold text-on-primary-container" @click="markAllAsRead">
+                <button type="button" class="app-button inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-primary-container px-4 text-sm font-bold text-on-primary-container" :disabled="busy" @click="updateRead()">
                     <CheckIcon class="h-5 w-5" /> Segna tutte come lette
                 </button>
             </form>
@@ -69,24 +79,26 @@ const formatDate = (value) => value
                     </div>
                 </div>
 
-                <button
+                <article
                     v-for="notification in notifications.data"
                     v-else
                     :key="notification.id"
-                    type="button"
-                    class="app-button flex w-full items-start gap-4 border-b border-outline-variant/25 px-5 py-5 text-left transition last:border-0 hover:bg-surface-container-low sm:px-6"
-                    @click="openNotification(notification)"
+                    class="flex w-full items-start gap-4 border-b border-outline-variant/25 px-5 py-5 text-left transition last:border-0 hover:bg-surface-container-low sm:px-6"
                 >
                     <span :class="notification.read_at ? 'bg-surface-container-high' : 'bg-primary'" class="mt-2 h-3 w-3 shrink-0 rounded-full" />
-                    <span class="min-w-0 flex-1">
+                    <div class="min-w-0 flex-1">
                         <span class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                            <span class="font-bold text-on-surface">{{ notification.title }}</span>
+                            <button type="button" class="min-h-11 text-left font-bold text-on-surface hover:text-primary focus-visible:ring-2 focus-visible:ring-primary" @click="openNotification(notification)">{{ notification.title }}</button>
                             <span class="text-xs text-on-surface-variant">{{ formatDate(notification.created_at) }}</span>
                         </span>
                         <span class="mt-1 block text-sm leading-6 text-on-surface-variant">{{ notification.body }}</span>
                         <span class="mt-2 inline-flex rounded-full bg-surface-container px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-on-surface-variant">{{ notification.section === 'employees' ? 'Presenze e assenze' : (sections[notification.section] ?? notification.section) }}</span>
-                    </span>
-                </button>
+                        <div class="mt-2 flex flex-wrap items-center gap-3">
+                            <span v-if="notification.action_unavailable" class="text-xs text-on-surface-variant">Il contenuto collegato non è più disponibile.</span>
+                            <button v-if="!notification.read_at" type="button" :disabled="busy" class="min-h-11 rounded-lg px-3 text-sm font-semibold text-primary disabled:opacity-50" @click="updateRead(notification)">Segna come letta</button>
+                        </div>
+                    </div>
+                </article>
             </section>
 
             <Pagination :links="notifications.links" />

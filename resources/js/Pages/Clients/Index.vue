@@ -16,6 +16,12 @@ const columns = [
     { key: 'fiscal_code', label: 'Codice fiscale' },
     { key: 'city', label: 'Città' },
     { key: 'branch', label: 'Filiale', sortable: false },
+    { key: 'email', label: 'Email', sortable: false, defaultVisible: false },
+    { key: 'address', label: 'Indirizzo', sortable: false, defaultVisible: false },
+    { key: 'province', label: 'Provincia', sortable: false, defaultVisible: false },
+    { key: 'postal_code', label: 'CAP', sortable: false, defaultVisible: false },
+    { key: 'created_at', label: 'Creato il', sortable: false, defaultVisible: false, format: 'date' },
+    { key: 'updated_at', label: 'Aggiornato il', sortable: false, defaultVisible: false, format: 'date' },
 ];
 
 const props = defineProps({
@@ -88,7 +94,7 @@ const onSort = ({ key, dir }) => {
                 </div>
             </div>
 
-            <SortableTable
+            <SortableTable table-key="clients.index.1"
                             flush
                             :columns="columns"
                             :rows="clients.data"

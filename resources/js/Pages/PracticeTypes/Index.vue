@@ -92,7 +92,7 @@ const deleteType = () => {
                 </div>
             </div>
 
-            <SortableTable
+            <SortableTable table-key="practicetypes.index.1"
                             flush
                             :columns="columns"
                             :rows="types"

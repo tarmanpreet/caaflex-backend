@@ -467,7 +467,7 @@ const statusBadgeClass = (status) => {
 
                     <!-- Documents Table -->
                     <div class="overflow-x-auto">
-                        <SortableTable
+                        <SortableTable table-key="clients.show.1"
                             :columns="documentColumns"
                             :rows="documents"
                             emptyMessage="Nessun documento presente."
@@ -517,7 +517,7 @@ const statusBadgeClass = (status) => {
                     </div>
 
                     <div class="overflow-x-auto">
-                        <SortableTable
+                        <SortableTable table-key="clients.show.2"
                             :columns="practiceColumns"
                             :rows="practices?.data || []"
                             emptyMessage="Nessuna pratica trovata."

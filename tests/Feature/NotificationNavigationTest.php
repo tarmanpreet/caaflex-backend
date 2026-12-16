@@ -146,6 +146,39 @@ class NotificationNavigationTest extends TestCase
         $this->assertNull($notification->fresh()->read_at);
     }
 
+    public function test_old_unread_notifications_can_be_found_and_cleared_across_pages(): void
+    {
+        $other = User::factory()->create(['is_active' => true]);
+        $old = $this->admin->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => DomainNotification::class,
+            'data' => ['title' => 'Vecchia non letta'],
+            'created_at' => now()->subYear(),
+        ]);
+        for ($index = 0; $index < 25; $index++) {
+            $this->admin->notifications()->create([
+                'id' => (string) \Illuminate\Support\Str::uuid(),
+                'type' => DomainNotification::class,
+                'data' => ['title' => 'Recente'],
+                'read_at' => now(),
+            ]);
+        }
+        $foreign = $other->notifications()->create([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => DomainNotification::class,
+            'data' => ['title' => 'Privata'],
+        ]);
+        $this->actingAs($this->admin)->getJson(route('notifications.feed', ['status' => 'unread', 'per_page' => 6]))
+            ->assertOk()->assertJsonPath('data.0.id', $old->id);
+        $this->get(route('notifications.index', ['status' => 'read']))
+            ->assertOk()->assertInertia(fn (Assert $page) => $page->where('notifications.next_page_url', fn ($url) => str_contains($url, 'status=read')));
+        $this->postJson(route('notifications.read', $foreign->id))->assertNotFound();
+        $this->postJson(route('notifications.read-all'))->assertOk();
+        $this->getJson(route('notifications.unread-count'))->assertJsonPath('data.unread_count', 0);
+        $this->assertNotNull($old->fresh()->read_at);
+        $this->assertNull($foreign->fresh()->read_at);
+    }
+
     private function sendStepReminder(PracticeDeadline $deadline, string $url): void
     {
         $this->admin->notifyNow(new DomainNotification('deadlines.reminder', [

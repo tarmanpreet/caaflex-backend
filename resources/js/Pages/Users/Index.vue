@@ -14,7 +14,9 @@ const columns = [
     { key: 'email', label: 'Email' },
     { key: 'roles', label: 'Ruolo', sortable: false },
     { key: 'open_practices_count', label: 'Pratiche aperte' },
-    { key: 'is_active', label: 'Stato' }
+    { key: 'is_active', label: 'Stato' },
+    { key: 'created_at', label: 'Creato il', sortable: false, defaultVisible: false, format: 'date' },
+    { key: 'updated_at', label: 'Aggiornato il', sortable: false, defaultVisible: false, format: 'date' },
 ];
 
 const props = defineProps({
@@ -86,7 +88,7 @@ const roleBadgeClass = (role) => {
                 </div>
             </div>
 
-            <SortableTable
+            <SortableTable table-key="users.index.1"
                             flush
                             :columns="columns"
                             :rows="users.data"

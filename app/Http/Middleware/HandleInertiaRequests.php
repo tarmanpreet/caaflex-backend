@@ -51,6 +51,11 @@ class HandleInertiaRequests extends Middleware
                     'permissions' => $request->user()->getAllPermissions()->pluck('name'),
                 ]) : null,
             ],
+            'tablePreferences' => fn () => $request->user()
+                ? \Illuminate\Support\Facades\DB::table('user_table_preferences')
+                    ->where('user_id', $request->user()->id)->pluck('preferences', 'table_key')
+                    ->map(fn (string $preferences): array => json_decode($preferences, true, flags: JSON_THROW_ON_ERROR))
+                : (object) [],
             'realtime' => [
                 'enabled' => config('broadcasting.default') === 'reverb'
                     && filled(config('broadcasting.connections.reverb.key')),

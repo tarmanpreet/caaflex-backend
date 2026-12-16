@@ -39,6 +39,11 @@ const columns = [
     { key: 'status', label: 'Stato' },
     { key: 'priority', label: 'Priorità' },
     { key: 'assignee', label: 'Assegnatario', sortable: false },
+    { key: 'practice.tracking_code', label: 'Codice pratica', sortable: false, defaultVisible: false },
+    { key: 'practice.client.fiscal_code', label: 'Codice fiscale cliente', sortable: false, defaultVisible: false },
+    { key: 'description', label: 'Descrizione', sortable: false, defaultVisible: false },
+    { key: 'created_at', label: 'Creato il', sortable: false, defaultVisible: false, format: 'date' },
+    { key: 'updated_at', label: 'Aggiornato il', sortable: false, defaultVisible: false, format: 'date' },
 ];
 
 const search = ref(props.filters?.search ?? '');
@@ -313,7 +318,7 @@ const completeStep = (deadline) => {
                 </div>
             </div>
 
-            <SortableTable
+            <SortableTable table-key="deadlines.index.1"
                 flush
                 :columns="columns"
                 :rows="deadlines.data"

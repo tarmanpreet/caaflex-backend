@@ -82,7 +82,7 @@ const deleteSlot = () => {
                 <div class="overflow-hidden rounded-xl bg-white dark:bg-gray-800 shadow-xl ring-1 ring-outline-variant/10 p-6">
                     <h3 class="text-lg font-medium text-gray-900 dark:text-gray-100 mb-4">Fasce configurate</h3>
                     <div class="overflow-x-auto">
-                        <SortableTable
+                        <SortableTable table-key="autoconfirmslots.index.1"
                             :columns="slotColumns"
                             :rows="slots ?? []"
                             :controlled="true"

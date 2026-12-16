@@ -286,7 +286,7 @@ const statusBadgeClass = (status) => {
                         </div>
                     </div>
                     <div class="overflow-x-auto">
-                        <SortableTable
+                        <SortableTable table-key="users.show.1"
                             :columns="practiceColumns"
                             :rows="activePractices?.data || []"
                             emptyMessage="Nessuna pratica in gestione."
@@ -345,7 +345,7 @@ const statusBadgeClass = (status) => {
                         </div>
                     </div>
                     <div class="overflow-x-auto">
-                        <SortableTable
+                        <SortableTable table-key="users.show.2"
                             :columns="practiceColumns"
                             :rows="closedPractices?.data || []"
                             emptyMessage="Nessuna pratica chiusa."

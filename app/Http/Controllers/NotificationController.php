@@ -13,7 +13,7 @@ class NotificationController extends Controller
     public function index(ListNotificationsRequest $request, NotificationFeedService $feed): Response
     {
         return Inertia::render('Notifications/Index', [
-            'notifications' => $feed->paginate($request->user(), $request->validated('section'), $request->unreadFilter(), 20),
+            'notifications' => $feed->paginate($request->user(), $request->validated('section'), $request->unreadFilter(), 20)->withQueryString(),
             'filters' => $request->only(['section', 'status']),
             'sections' => collect(config('notifications.sections'))->map(fn (array $section): string => $section['label']),
         ]);

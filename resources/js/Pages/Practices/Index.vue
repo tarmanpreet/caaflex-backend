@@ -26,13 +26,21 @@ watch(()=>props.practices.data,()=>selected.value=[]);
 function selectPage(){const ids=props.practices.data.map(p=>p.id);selected.value=ids.every(id=>selected.value.includes(id))?[]:ids.slice(0,100);}
 async function applyBulk(){bulkBusy.value=true;bulkError.value='';try{const response=await axios.post(route('operations.bulk'),{ids:selected.value,action:bulkAction.value,status:bulkStatus.value,user_ids:bulkOperators.value});bulkSuccess.value=`${response.data.data.count} pratiche aggiornate.`;selected.value=[];showActions.value=false;router.reload({only:['practices','summary']});await loadOperations();}catch(e){bulkError.value=Object.values(e.response?.data?.errors??{}).flat().join(' ')||e.response?.data?.message||'Operazione non riuscita.';}finally{bulkBusy.value=false;}}
 const columns = [
-    { key: 'selection', label: 'Seleziona', sortable: false },
+    { key: 'selection', label: 'Seleziona', sortable: false, required: true },
     { key: 'id', label: 'ID' },
     { key: 'client.first_name', label: 'Cliente', sortable: false },
     { key: 'type', label: 'Tipo' },
     { key: 'status', label: 'Stato' },
     { key: 'reference_year', label: 'Anno' },
     { key: 'assigned_users', label: 'Assegnati', sortable: false },
+    { key: 'tracking_code', label: 'Codice pubblico', sortable: false, defaultVisible: false },
+    { key: 'client.fiscal_code', label: 'Codice fiscale cliente', sortable: false, defaultVisible: false },
+    { key: 'client.phone', label: 'Telefono cliente', sortable: false, defaultVisible: false },
+    { key: 'branch.name', label: 'Filiale', sortable: false, defaultVisible: false },
+    { key: 'procedure.name', label: 'Procedura', sortable: false, defaultVisible: false },
+    { key: 'deadline_at', label: 'Data finale', sortable: false, defaultVisible: false, format: 'date' },
+    { key: 'created_at', label: 'Creata il', sortable: false, defaultVisible: false, format: 'date' },
+    { key: 'updated_at', label: 'Aggiornata il', sortable: false, defaultVisible: false, format: 'date' },
 ];
 
 const page = usePage();
@@ -216,7 +224,7 @@ const statCards = computed(() => [
                     </div>
                 </div>
 
-                    <SortableTable
+                    <SortableTable table-key="practices.index.1"
                         flush
                         :columns="columns"
                         :rows="practices.data"

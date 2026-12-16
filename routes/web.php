@@ -82,6 +82,9 @@ Route::middleware([
 ])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    Route::put('/settings/tables/{table}', [\App\Http\Controllers\TablePreferenceController::class, 'update'])
+        ->where('table', '[a-zA-Z0-9_.-]{1,100}')->name('table-preferences.update');
+
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/feed', [NotificationController::class, 'feed'])->name('notifications.feed');
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread-count');

@@ -6,6 +6,7 @@ import { useBrowserNotifications } from '@/Composables/useBrowserNotifications.j
 const notifications = ref([]);
 const unreadCount = ref(0);
 const loading = ref(false);
+const unreadOnly = ref(true);
 let initializedForUser = null;
 
 async function refresh() {
@@ -13,7 +14,7 @@ async function refresh() {
 
     try {
         const [feedResponse, countResponse] = await Promise.all([
-            window.axios.get(route('notifications.feed'), { params: { per_page: 6 } }),
+            window.axios.get(route('notifications.feed'), { params: { per_page: 6, status: unreadOnly.value ? 'unread' : undefined } }),
             window.axios.get(route('notifications.unread-count')),
         ]);
         notifications.value = feedResponse.data.data ?? [];
@@ -52,10 +53,15 @@ export function useNotifications() {
         router.visit(response.data.data.redirect_url, { onFinish: refresh });
     };
 
+    const markAsRead = async (notification) => {
+        await window.axios.post(route('notifications.read', notification.id));
+        await refresh();
+    };
+
     const markAllAsRead = async () => {
         await window.axios.post(route('notifications.read-all'));
         await refresh();
     };
 
-    return { notifications, unreadCount, loading, initialize, refresh, open, markAllAsRead };
+    return { notifications, unreadCount, loading, unreadOnly, initialize, refresh, open, markAsRead, markAllAsRead };
 }

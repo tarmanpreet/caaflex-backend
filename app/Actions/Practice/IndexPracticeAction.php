@@ -30,7 +30,7 @@ class IndexPracticeAction
         $sort = $this->sortParams($request, $this->sortableColumns, 'id', 'desc');
         $this->applySorting($query, $sort, $this->sortableColumns);
 
-        return $query->with('client', 'assignedUsers')->paginate(20)->withQueryString();
+        return $query->with('client', 'assignedUsers', 'branch:id,name', 'procedure:id,name')->paginate(20)->withQueryString();
     }
 
     /** @return array{total:int,active:int,pending:int,complete:int} */

@@ -117,7 +117,7 @@ const deleteProcedure = () => {
                 </div>
             </div>
 
-            <SortableTable
+            <SortableTable table-key="procedures.index.1"
                             flush
                             :columns="columns"
                             :rows="procedures"
