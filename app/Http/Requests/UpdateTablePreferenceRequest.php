@@ -18,6 +18,8 @@ class UpdateTablePreferenceRequest extends FormRequest
         return [
             'columns' => ['required', 'array', 'min:1', 'max:100'],
             'columns.*' => ['required', 'string', 'max:100', 'distinct', 'regex:/^[a-zA-Z0-9_.-]+$/'],
+            'column_order' => ['sometimes', 'array', 'min:1', 'max:100'],
+            'column_order.*' => ['required', 'string', 'max:100', 'distinct', 'regex:/^[a-zA-Z0-9_.-]+$/'],
             'density' => ['required', Rule::in(['comfortable', 'compact'])],
         ];
     }

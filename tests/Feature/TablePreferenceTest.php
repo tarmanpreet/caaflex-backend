@@ -40,6 +40,29 @@ class TablePreferenceTest extends TestCase
         $this->assertSame(0, DB::table('user_table_preferences')->count());
     }
 
+    public function test_full_column_order_including_hidden_columns_is_saved_and_shared(): void
+    {
+        $user = User::factory()->create(['is_active' => true]);
+        $preferences = ['columns' => ['id', 'status'], 'column_order' => ['phone', 'id', 'status'], 'density' => 'compact'];
+        $this->actingAs($user)->putJson(route('table-preferences.update', 'practices.index.1'), $preferences)
+            ->assertOk()->assertJsonPath('data.column_order', $preferences['column_order']);
+        $request = \Illuminate\Http\Request::create('/');
+        $request->setUserResolver(fn () => $user);
+        $shared = (new \App\Http\Middleware\HandleInertiaRequests)->share($request);
+        $this->assertSame($preferences['column_order'], $shared['tablePreferences']()['practices.index.1']['column_order']);
+    }
+
+    public function test_invalid_column_order_is_rejected(): void
+    {
+        $this->actingAs(User::factory()->create(['is_active' => true]));
+        foreach ([[], ['id', 'id'], ['<script>'], 'id', null] as $order) {
+            $this->putJson(route('table-preferences.update', 'practices.index.1'), [
+                'columns' => ['id'], 'column_order' => $order, 'density' => 'compact',
+            ])->assertUnprocessable();
+        }
+        $this->assertSame(0, DB::table('user_table_preferences')->count());
+    }
+
     public function test_guests_cannot_save_preferences(): void
     {
         $this->putJson(route('table-preferences.update', 'practices.index.1'), ['columns' => ['id'], 'density' => 'compact'])->assertUnauthorized();
